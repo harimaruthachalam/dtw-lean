@@ -10,3 +10,4 @@
 /.venv/
 /.tools/
 /paper/*.pdf
+/paper/arxiv/src/
