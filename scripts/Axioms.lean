@@ -4,3 +4,8 @@ import DtwLean
 #print axioms DTW.isLeast_dtw
 #print axioms DTW.dtw_eq_dtwSpec
 #print axioms DTW.dtwSpec_succ_succ
+#print axioms DTW.dtw_nonneg
+#print axioms DTW.dtw_comm
+#print axioms DTW.dtw_self
+#print axioms DTW.not_triangle_abs
+#print axioms DTW.not_triangle_sq
