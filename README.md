@@ -18,7 +18,7 @@ For the novelty check and related work, see [NOVELTY.md](NOVELTY.md).
 Toolchain `leanprover/lean4:v4.36.0`, mathlib `v4.36.0`.
 
 ```sh
-source ./env.sh            # project-local elan + thread caps (see STATUS.md)
+source ./env.sh            # project-local elan + thread caps (see comments in env.sh)
 lake exe cache get
 lake build
 lake env lean scripts/Axioms.lean   # prints the axioms of every main theorem
@@ -88,7 +88,6 @@ DtwLean/Fast.lean        executable O(mn) DTW, proved equal to the specification
 scripts/Axioms.lean      axiom audit (run in CI)
 scripts/find_triangle_counterexample.py   brute-force search that found the M2 witness
 scripts/CrossCheck.lean, scripts/crosscheck.py   executable Lean DTW vs. independent Python DP
-upstream/                prepared mathlib contributions (not opened)
 ```
 
 ## References

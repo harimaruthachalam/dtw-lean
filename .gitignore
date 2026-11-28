@@ -1,12 +1,10 @@
 /.lake/
 /.elan/
 .DS_Store
-/upstream/mathlib4/
 *.aux
 *.log
 *.out
 *.synctex.gz
-/upstream/cache-get.log
 /.venv/
 /.tools/
 /paper/*.pdf
