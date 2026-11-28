@@ -11,32 +11,44 @@ public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 /-!
 # M1: the DP recurrence computes the minimum over warping paths
 
-For an arbitrary local cost `c : α → α → ℝ` (no sign or symmetry assumptions):
+For an arbitrary cell cost `C : ℕ → ℕ → β` with values in a linearly ordered additive
+commutative monoid (no sign assumptions):
 
-* `DTW.dtwTable_le_pathCost`: every warping path to `(i,j)` costs at least `dtwTable c x y i j`;
-* `DTW.exists_pathCost_eq_dtwTable`: some warping path to `(i,j)` has exactly that cost;
-* `DTW.isLeast_dtw`: hence `dtw c x y m n` is the least cost of a warping path;
-* `DTW.dtw_eq_sInf`: `dtw` equals the infimum `dtwSpec` (the textbook definition).
+* `DTW.table_le_pathCost`: every warping path to `(i,j)` costs at least `table C i j`;
+* `DTW.exists_pathCost_eq_table`: some warping path to `(i,j)` has exactly that cost;
+* `DTW.isLeast_table`: hence `table C m n` is the least cost of a warping path.
+
+Specialized to sequences and a real local cost `c`:
+
+* `DTW.isLeast_dtw`: `dtw c x y m n` is the least warping-path cost;
+* `DTW.dtw_eq_dtwSpec`: `dtw` equals the textbook definition `dtwSpec`, the infimum of
+  warping-path costs; `DTW.dtwSpec_succ_succ` etc. state the recurrence for `dtwSpec`.
 -/
 
 @[expose] public section
 
 namespace DTW
 
-variable {α : Type*} (c : α → α → ℝ) (x y : ℕ → α)
+section General
+
+variable {β : Type*} [AddCommMonoid β] [LinearOrder β] [IsOrderedAddMonoid β]
+  (C : ℕ → ℕ → β)
 
 /-! ### Paths -/
 
+omit [LinearOrder β] [IsOrderedAddMonoid β] in
 @[simp]
-theorem pathCost_nil : pathCost c x y [] = 0 := rfl
+theorem pathCost_nil : pathCost C [] = 0 := rfl
 
+omit [LinearOrder β] [IsOrderedAddMonoid β] in
 @[simp]
 theorem pathCost_append_singleton (p : List (ℕ × ℕ)) (q : ℕ × ℕ) :
-    pathCost c x y (p ++ [q]) = pathCost c x y p + c (x q.1) (y q.2) := by
+    pathCost C (p ++ [q]) = pathCost C p + C q.1 q.2 := by
   simp [pathCost]
 
+omit [LinearOrder β] [IsOrderedAddMonoid β] in
 @[simp]
-theorem pathCost_singleton (q : ℕ × ℕ) : pathCost c x y [q] = c (x q.1) (y q.2) := by
+theorem pathCost_singleton (q : ℕ × ℕ) : pathCost C [q] = C q.1 q.2 := by
   simp [pathCost]
 
 theorem isWarpingPath_singleton : IsWarpingPath 0 0 [(0, 0)] :=
@@ -61,42 +73,40 @@ theorem IsWarpingPath.snoc {a b : ℕ} {p : List (ℕ × ℕ)} (hp : IsWarpingPa
 
 /-! ### The table is a lower bound -/
 
-theorem dtwTable_succ_left_le (a b : ℕ) :
-    dtwTable c x y (a + 1) b ≤ dtwTable c x y a b + c (x (a + 1)) (y b) := by
+theorem table_succ_left_le (a b : ℕ) : table C (a + 1) b ≤ table C a b + C (a + 1) b := by
   cases b with
-  | zero => simp [dtwTable]
+  | zero => simp [table]
   | succ b =>
-    rw [dtwTable]
+    rw [table]
     gcongr
     exact min_le_of_right_le (min_le_left _ _)
 
-theorem dtwTable_succ_right_le (a b : ℕ) :
-    dtwTable c x y a (b + 1) ≤ dtwTable c x y a b + c (x a) (y (b + 1)) := by
+theorem table_succ_right_le (a b : ℕ) : table C a (b + 1) ≤ table C a b + C a (b + 1) := by
   cases a with
-  | zero => simp [dtwTable]
+  | zero => simp [table]
   | succ a =>
-    rw [dtwTable]
+    rw [table]
     gcongr
     exact min_le_of_right_le (min_le_right _ _)
 
-theorem dtwTable_succ_succ_le (a b : ℕ) :
-    dtwTable c x y (a + 1) (b + 1) ≤ dtwTable c x y a b + c (x (a + 1)) (y (b + 1)) := by
-  rw [dtwTable]
+theorem table_succ_succ_le (a b : ℕ) :
+    table C (a + 1) (b + 1) ≤ table C a b + C (a + 1) (b + 1) := by
+  rw [table]
   gcongr
   exact min_le_left _ _
 
 /-- One step of the recurrence: the table value at `q` is at most the value at any admissible
-predecessor `r` plus the local cost at `q`. -/
-theorem dtwTable_le_of_step {r q : ℕ × ℕ} (h : Step r q) :
-    dtwTable c x y q.1 q.2 ≤ dtwTable c x y r.1 r.2 + c (x q.1) (y q.2) := by
+predecessor `r` plus the cost of `q`. -/
+theorem table_le_of_step {r q : ℕ × ℕ} (h : Step r q) :
+    table C q.1 q.2 ≤ table C r.1 r.2 + C q.1 q.2 := by
   rcases h with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ <;> rw [h₁, h₂]
-  · exact dtwTable_succ_left_le c x y _ _
-  · exact dtwTable_succ_right_le c x y _ _
-  · exact dtwTable_succ_succ_le c x y _ _
+  · exact table_succ_left_le C _ _
+  · exact table_succ_right_le C _ _
+  · exact table_succ_succ_le C _ _
 
-theorem dtwTable_le_pathCost_aux {p : List (ℕ × ℕ)} (hhead : p.head? = some (0, 0))
+theorem table_le_pathCost_aux {p : List (ℕ × ℕ)} (hhead : p.head? = some (0, 0))
     (hchain : p.IsChain Step) {e : ℕ × ℕ} (he : p.getLast? = some e) :
-    dtwTable c x y e.1 e.2 ≤ pathCost c x y p := by
+    table C e.1 e.2 ≤ pathCost C p := by
   induction p using List.reverseRecOn generalizing e with
   | nil => simp at he
   | append_singleton l q ih =>
@@ -108,7 +118,7 @@ theorem dtwTable_le_pathCost_aux {p : List (ℕ × ℕ)} (hhead : p.head? = some
       rw [List.getLast?_eq_none_iff] at hl
       subst hl
       simp only [List.nil_append, List.head?_cons, Option.some.injEq] at hhead
-      simp [hhead, dtwTable]
+      simp [hhead, table]
     · have hne : l ≠ [] := by rintro rfl; simp at hl
       have hstep : Step r q :=
         (List.isChain_append.1 hchain).2.2 r hl q (by simp)
@@ -116,22 +126,23 @@ theorem dtwTable_le_pathCost_aux {p : List (ℕ × ℕ)} (hhead : p.head? = some
         obtain ⟨s, l', rfl⟩ := List.exists_cons_of_ne_nil hne
         simpa using hhead
       have := ih hhead' hchain.left_of_append hl
-      calc dtwTable c x y q.1 q.2
-          ≤ dtwTable c x y r.1 r.2 + c (x q.1) (y q.2) := dtwTable_le_of_step c x y hstep
-        _ ≤ pathCost c x y l + c (x q.1) (y q.2) := by gcongr
-        _ = pathCost c x y (l ++ [q]) := (pathCost_append_singleton c x y l q).symm
+      calc table C q.1 q.2
+          ≤ table C r.1 r.2 + C q.1 q.2 := table_le_of_step C hstep
+        _ ≤ pathCost C l + C q.1 q.2 := by gcongr
+        _ = pathCost C (l ++ [q]) := (pathCost_append_singleton C l q).symm
 
-/-- **Lower bound.** Every warping path to `(i,j)` costs at least `dtwTable c x y i j`. -/
-theorem dtwTable_le_pathCost {i j : ℕ} {p : List (ℕ × ℕ)} (hp : IsWarpingPath i j p) :
-    dtwTable c x y i j ≤ pathCost c x y p :=
-  dtwTable_le_pathCost_aux c x y hp.head hp.chain (e := (i, j)) hp.last
+/-- **Lower bound.** Every warping path to `(i,j)` costs at least `table C i j`. -/
+theorem table_le_pathCost {i j : ℕ} {p : List (ℕ × ℕ)} (hp : IsWarpingPath i j p) :
+    table C i j ≤ pathCost C p :=
+  table_le_pathCost_aux C hp.head hp.chain (e := (i, j)) hp.last
 
 /-! ### The table is attained -/
 
-/-- **Attainment.** Some warping path to `(i,j)` has cost exactly `dtwTable c x y i j`. -/
-theorem exists_pathCost_eq_dtwTable (i j : ℕ) :
-    ∃ p, IsWarpingPath i j p ∧ pathCost c x y p = dtwTable c x y i j := by
-  fun_induction dtwTable c x y i j with
+omit [IsOrderedAddMonoid β] in
+/-- **Attainment.** Some warping path to `(i,j)` has cost exactly `table C i j`. -/
+theorem exists_pathCost_eq_table (i j : ℕ) :
+    ∃ p, IsWarpingPath i j p ∧ pathCost C p = table C i j := by
+  fun_induction table C i j with
   | case1 => exact ⟨[(0, 0)], isWarpingPath_singleton, by simp⟩
   | case2 i ih =>
     obtain ⟨p, hp, hc⟩ := ih
@@ -143,35 +154,45 @@ theorem exists_pathCost_eq_dtwTable (i j : ℕ) :
     obtain ⟨p₁, hp₁, hc₁⟩ := ih₁
     obtain ⟨p₂, hp₂, hc₂⟩ := ih₂
     obtain ⟨p₃, hp₃, hc₃⟩ := ih₃
-    rcases min_choice (dtwTable c x y i j)
-        (min (dtwTable c x y i (j + 1)) (dtwTable c x y (i + 1) j)) with h | h <;>
+    rcases min_choice (table C i j) (min (table C i (j + 1)) (table C (i + 1) j)) with h | h <;>
       rw [h]
     · exact ⟨p₁ ++ [(i + 1, j + 1)], hp₁.snoc (q := (i + 1, j + 1)) (by simp [Step]),
         by simp [hc₁]⟩
-    rcases min_choice (dtwTable c x y i (j + 1)) (dtwTable c x y (i + 1) j) with h' | h' <;>
-      rw [h']
+    rcases min_choice (table C i (j + 1)) (table C (i + 1) j) with h' | h' <;> rw [h']
     · exact ⟨p₂ ++ [(i + 1, j + 1)], hp₂.snoc (q := (i + 1, j + 1)) (by simp [Step]),
         by simp [hc₂]⟩
     · exact ⟨p₃ ++ [(i + 1, j + 1)], hp₃.snoc (q := (i + 1, j + 1)) (by simp [Step]),
         by simp [hc₃]⟩
 
-/-! ### Main theorem -/
+/-! ### Main theorem, general form -/
 
-/-- The set of costs of warping paths between `x` (last index `m`) and `y` (last index `n`). -/
-def pathCosts (m n : ℕ) : Set ℝ :=
-  pathCost c x y '' {p | IsWarpingPath m n p}
+/-- The set of costs of warping paths to `(m, n)`. -/
+def pathCosts (m n : ℕ) : Set β :=
+  pathCost C '' {p | IsWarpingPath m n p}
+
+/-- **M1 (general form).** The DP table value is the least cost of a warping path. -/
+theorem isLeast_table (m n : ℕ) : IsLeast (pathCosts C m n) (table C m n) := by
+  refine ⟨?_, ?_⟩
+  · obtain ⟨p, hp, hc⟩ := exists_pathCost_eq_table C m n
+    exact ⟨p, hp, hc⟩
+  · rintro _ ⟨p, hp, rfl⟩
+    exact table_le_pathCost C hp
+
+end General
+
+/-! ### Specialization to DTW between two real-cost sequences -/
+
+section Sequences
+
+variable {α : Type*} (c : α → α → ℝ) (x y : ℕ → α)
 
 /-- The textbook definition of DTW: the infimum of warping-path costs. -/
 noncomputable def dtwSpec (m n : ℕ) : ℝ :=
-  sInf (pathCosts c x y m n)
+  sInf (pathCosts (localCost c x y) m n)
 
 /-- **M1.** The dynamic-programming value is the least cost of a warping path. -/
-theorem isLeast_dtw (m n : ℕ) : IsLeast (pathCosts c x y m n) (dtw c x y m n) := by
-  refine ⟨?_, ?_⟩
-  · obtain ⟨p, hp, hc⟩ := exists_pathCost_eq_dtwTable c x y m n
-    exact ⟨p, hp, hc⟩
-  · rintro _ ⟨p, hp, rfl⟩
-    exact dtwTable_le_pathCost c x y hp
+theorem isLeast_dtw (m n : ℕ) : IsLeast (pathCosts (localCost c x y) m n) (dtw c x y m n) :=
+  isLeast_table _ m n
 
 /-- **M1.** The DP value equals the infimum over warping paths. -/
 theorem dtw_eq_dtwSpec (m n : ℕ) : dtw c x y m n = dtwSpec c x y m n :=
@@ -179,28 +200,28 @@ theorem dtw_eq_dtwSpec (m n : ℕ) : dtw c x y m n = dtwSpec c x y m n :=
 
 /-- The infimum in `dtwSpec` is attained by some warping path. -/
 theorem exists_isWarpingPath_pathCost_eq_dtwSpec (m n : ℕ) :
-    ∃ p, IsWarpingPath m n p ∧ pathCost c x y p = dtwSpec c x y m n := by
+    ∃ p, IsWarpingPath m n p ∧ pathCost (localCost c x y) p = dtwSpec c x y m n := by
   rw [← dtw_eq_dtwSpec]
-  exact exists_pathCost_eq_dtwTable c x y m n
-
-/-! ### The recurrence, stated for the specification -/
+  exact exists_pathCost_eq_table _ m n
 
 theorem dtwSpec_zero_zero : dtwSpec c x y 0 0 = c (x 0) (y 0) := by
-  simp [← dtw_eq_dtwSpec, dtw, dtwTable]
+  simp [← dtw_eq_dtwSpec, dtw, table, localCost]
 
 theorem dtwSpec_succ_zero (i : ℕ) :
     dtwSpec c x y (i + 1) 0 = dtwSpec c x y i 0 + c (x (i + 1)) (y 0) := by
-  simp only [← dtw_eq_dtwSpec, dtw, dtwTable]
+  simp only [← dtw_eq_dtwSpec, dtw, table, localCost]
 
 theorem dtwSpec_zero_succ (j : ℕ) :
     dtwSpec c x y 0 (j + 1) = dtwSpec c x y 0 j + c (x 0) (y (j + 1)) := by
-  simp only [← dtw_eq_dtwSpec, dtw, dtwTable]
+  simp only [← dtw_eq_dtwSpec, dtw, table, localCost]
 
 theorem dtwSpec_succ_succ (i j : ℕ) :
     dtwSpec c x y (i + 1) (j + 1) =
       min (dtwSpec c x y i j) (min (dtwSpec c x y i (j + 1)) (dtwSpec c x y (i + 1) j)) +
         c (x (i + 1)) (y (j + 1)) := by
-  simp only [← dtw_eq_dtwSpec, dtw, dtwTable]
+  simp only [← dtw_eq_dtwSpec, dtw, table, localCost]
+
+end Sequences
 
 end DTW
 

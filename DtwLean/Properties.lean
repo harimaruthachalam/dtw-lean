@@ -26,35 +26,52 @@ Assumptions are stated per theorem, and each theorem uses only what it needs:
 
 namespace DTW
 
+section General
+
+variable {β : Type*} [AddCommMonoid β] [LinearOrder β] [IsOrderedAddMonoid β]
+  (C : ℕ → ℕ → β)
+
+theorem table_nonneg (hC : ∀ i j, 0 ≤ C i j) (i j : ℕ) : 0 ≤ table C i j := by
+  fun_induction table C i j with
+  | case1 => exact hC _ _
+  | case2 i ih => exact add_nonneg ih (hC _ _)
+  | case3 j ih => exact add_nonneg ih (hC _ _)
+  | case4 i j ih₁ ih₂ ih₃ => exact add_nonneg (le_min ih₁ (le_min ih₂ ih₃)) (hC _ _)
+
+omit [IsOrderedAddMonoid β] in
+/-- Transposing the cell cost transposes the table. -/
+theorem table_transpose (i j : ℕ) : table C i j = table (fun a b => C b a) j i := by
+  fun_induction table C i j with
+  | case1 => simp [table]
+  | case2 i ih => simp [table, ih]
+  | case3 j ih => simp [table, ih]
+  | case4 i j ih₁ ih₂ ih₃ =>
+    simp only [table, ih₁, ih₂, ih₃]
+    rw [min_comm (table (fun a b => C b a) (j + 1) i)]
+
+theorem table_diag_le (h0 : ∀ i, C i i = 0) (i : ℕ) : table C i i ≤ 0 := by
+  induction i with
+  | zero => simp [table, h0]
+  | succ i ih =>
+    calc table C (i + 1) (i + 1)
+        ≤ table C i i + C (i + 1) (i + 1) := table_succ_succ_le C i i
+      _ ≤ 0 := by rw [h0, add_zero]; exact ih
+
+end General
+
 variable {α : Type*} (c : α → α → ℝ) (x y : ℕ → α)
 
 /-! ### Nonnegativity -/
 
-theorem dtwTable_nonneg (hc : ∀ a b, 0 ≤ c a b) (i j : ℕ) : 0 ≤ dtwTable c x y i j := by
-  fun_induction dtwTable c x y i j with
-  | case1 => exact hc _ _
-  | case2 i ih => exact add_nonneg ih (hc _ _)
-  | case3 j ih => exact add_nonneg ih (hc _ _)
-  | case4 i j ih₁ ih₂ ih₃ => exact add_nonneg (le_min ih₁ (le_min ih₂ ih₃)) (hc _ _)
-
 /-- **M2.** DTW is nonnegative when the local cost is. -/
 theorem dtw_nonneg (hc : ∀ a b, 0 ≤ c a b) (m n : ℕ) : 0 ≤ dtw c x y m n :=
-  dtwTable_nonneg c x y hc m n
+  table_nonneg _ (fun _ _ => hc _ _) m n
 
 /-! ### Symmetry -/
 
-theorem dtwTable_flip (i j : ℕ) : dtwTable c x y i j = dtwTable (flip c) y x j i := by
-  fun_induction dtwTable c x y i j with
-  | case1 => simp [dtwTable, flip]
-  | case2 i ih => simp [dtwTable, ih, flip]
-  | case3 j ih => simp [dtwTable, ih, flip]
-  | case4 i j ih₁ ih₂ ih₃ =>
-    simp only [dtwTable, ih₁, ih₂, ih₃, flip]
-    rw [min_comm (dtwTable (flip c) y x (j + 1) i)]
-
 /-- Swapping the two sequences corresponds to flipping the cost. -/
 theorem dtw_flip (m n : ℕ) : dtw c x y m n = dtw (flip c) y x n m :=
-  dtwTable_flip c x y m n
+  table_transpose _ m n
 
 /-- **M2.** DTW is symmetric when the local cost is. -/
 theorem dtw_comm (hc : ∀ a b, c a b = c b a) (m n : ℕ) : dtw c x y m n = dtw c y x n m := by
@@ -63,17 +80,9 @@ theorem dtw_comm (hc : ∀ a b, c a b = c b a) (m n : ℕ) : dtw c x y m n = dtw
 
 /-! ### Identity -/
 
-theorem dtwTable_diag_le (h0 : ∀ a, c a a = 0) (i : ℕ) : dtwTable c x x i i ≤ 0 := by
-  induction i with
-  | zero => simp [dtwTable, h0]
-  | succ i ih =>
-    calc dtwTable c x x (i + 1) (i + 1)
-        ≤ dtwTable c x x i i + c (x (i + 1)) (x (i + 1)) := dtwTable_succ_succ_le c x x i i
-      _ ≤ 0 := by rw [h0, add_zero]; exact ih
-
 /-- **M2.** `DTW(x, x) = 0` for a nonnegative cost vanishing on the diagonal. -/
 theorem dtw_self (hc : ∀ a b, 0 ≤ c a b) (h0 : ∀ a, c a a = 0) (m : ℕ) : dtw c x x m m = 0 :=
-  le_antisymm (dtwTable_diag_le c x h0 m) (dtw_nonneg c x x hc m m)
+  le_antisymm (table_diag_le _ (fun _ => h0 _) m) (dtw_nonneg c x x hc m m)
 
 /-! ### Failure of the triangle inequality -/
 
@@ -95,22 +104,22 @@ def absCost (a b : ℝ) : ℝ := |a - b|
 def sqCost (a b : ℝ) : ℝ := (a - b) ^ 2
 
 theorem dtw_abs_cexX_cexZ : dtw absCost cexX cexZ 2 2 = 2 := by
-  norm_num [dtw, dtwTable, absCost, cexX, cexZ]
+  norm_num [dtw, table, localCost, absCost, cexX, cexZ]
 
 theorem dtw_abs_cexX_cexY : dtw absCost cexX cexY 2 2 = 1 := by
-  norm_num [dtw, dtwTable, absCost, cexX, cexY]
+  norm_num [dtw, table, localCost, absCost, cexX, cexY]
 
 theorem dtw_abs_cexY_cexZ : dtw absCost cexY cexZ 2 2 = 0 := by
-  norm_num [dtw, dtwTable, absCost, cexY, cexZ]
+  norm_num [dtw, table, localCost, absCost, cexY, cexZ]
 
 theorem dtw_sq_cexX_cexZ : dtw sqCost cexX cexZ 2 2 = 2 := by
-  norm_num [dtw, dtwTable, sqCost, cexX, cexZ]
+  norm_num [dtw, table, localCost, sqCost, cexX, cexZ]
 
 theorem dtw_sq_cexX_cexY : dtw sqCost cexX cexY 2 2 = 1 := by
-  norm_num [dtw, dtwTable, sqCost, cexX, cexY]
+  norm_num [dtw, table, localCost, sqCost, cexX, cexY]
 
 theorem dtw_sq_cexY_cexZ : dtw sqCost cexY cexZ 2 2 = 0 := by
-  norm_num [dtw, dtwTable, sqCost, cexY, cexZ]
+  norm_num [dtw, table, localCost, sqCost, cexY, cexZ]
 
 /-- **M2.** DTW with cost `|a - b|` violates the triangle inequality, already for three real
 sequences of length 3: `DTW(x,z) = 2 > 1 = DTW(x,y) + DTW(y,z)`. -/
