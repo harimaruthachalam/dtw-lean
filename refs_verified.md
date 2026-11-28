@@ -22,6 +22,7 @@ Anything not checked is marked **UNVERIFIED** and must stay out of the paper.
 | R18 | Rakthanmanon et al. (R12), and the UCR Suite page | https://www.cs.ucr.edu/~eamonn/UCRsuite.html | 2026-11-28 | page fetched; links the KDD 2012 paper as the UCR suite paper | "UCR suite" is the system of R12. |
 
 | R19 | B.-K. Yi, H.V. Jagadish, C. Faloutsos, "Efficient retrieval of similar time sequences under time warping", ICDE 1998, pp. 201–208 | https://doi.org/10.1109/icde.1998.655778 | 2026-11-28 | Crossref metadata; full text not read | Origin of LB_Yi. **Definition taken from R11's description (KAIS 2005 p.8), not from the paper itself.** |
+| R20 | S. Maruthachalam, M.G. Kumar, H.A. Murthy, "Time Warping Solutions for Classifying Artifacts in EEG", EMBC 2019, pp. 4537–4540 | https://doi.org/10.1109/embc.2019.8856669 | 2026-11-28 | Crossref (author-name query, authorized by Srihari 2026-11-28): title, authors, venue, pages, 2019-07 | Self-citation: DTW used for EEG artifact classification (from the title). |
 ## UNVERIFIED (do not cite yet)
-- Srihari's own EMBC 2019 / Interspeech 2018 papers. **Not looked up**, because querying by author
-  name would send your name to an outside service. Give me the DOIs and I will verify them by DOI.
+- Srihari's Interspeech 2018 paper: not found on Crossref. DBLP blocks automated clients, and
+  Semantic Scholar rate-limited the request (HTTP 429). Needs the title or DOI from Srihari.

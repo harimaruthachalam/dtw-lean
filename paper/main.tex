@@ -26,7 +26,7 @@
 
 \title{A Machine-Checked Theory of Dynamic Time Warping in Lean~4\\[0.3em]
 \large DRAFT --- for author review}
-\author{Srihari Maruthachalam\\ \small [affiliation / contact to be added by the author]}
+\author{Srihari Maruthachalam\\ \small Independent researcher}
 \date{}
 
 \begin{document}
@@ -63,7 +63,7 @@ skip the full DTW computation without false dismissals, and they are central to 
 UCR suite~\cite{rakthanmanon2012searching}. The correctness of these pruning schemes rests entirely on
 the lower-bound inequalities, which are proved informally.
 DTW is also used beyond data mining, for example to classify artifacts in EEG
-signals~\cite{maruthachalam2020eeg}.
+signals~\cite{maruthachalam2019time,maruthachalam2020eeg}.
 
 We formalize this theory in Lean~4~\cite{moura2021lean4} on top of mathlib~\cite{mathlib2020}.
 Our contributions are:
@@ -349,7 +349,7 @@ does not define DTW over sequences or relate the DP to warping paths.
 \section{Artifact}
 
 The development is about 1.45k lines of Lean (1450) in nine files, with 105 theorems and lemmas
-and 36 definitions (\lean{sh scripts/stats.sh}, commit \lean{616adc7}). It builds against Lean~4.36.0 and
+and 36 definitions (\lean{sh scripts/stats.sh}, commit \lean{74aca87}). It builds against Lean~4.36.0 and
 mathlib~v4.36.0. \lean{scripts/Axioms.lean} prints the axioms of 31 main theorems; CI checks that they
 are among \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}, and that the library contains
 no \lean{sorry}.
