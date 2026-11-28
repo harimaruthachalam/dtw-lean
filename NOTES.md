@@ -128,6 +128,14 @@ holds for **any** admissible region R, with envelope `U_j = max{x_k : k ≤ m, R
 - Don't claim the generalization is new. It's an easy observation once the proof is written
   formally, and it may well be folklore. I have not searched for it.
 
+## LB_Yi (`lbYi_le_dtw`)
+
+KAIS p.8: points of one sequence above the other's max (or below its min) contribute at least
+the distance to it. That is LB_Keogh with R = the whole grid. Every row is admissible, so the
+envelope is the constant `[min x, max x]`, and constrained DTW with R = ⊤ is plain DTW
+(`dtwRegion_top`). It's a one-line corollary. A good interview point: "one general theorem, three
+named bounds (LB_Keogh, its banded version, LB_Yi)".
+
 ## Executable DP (`dtwFast_eq_table`)
 
 `rows C n i` computes row `i` as a list.
