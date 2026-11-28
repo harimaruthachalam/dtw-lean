@@ -43,7 +43,7 @@ correctness of the dynamic-programming recurrence;
 nonnegativity, symmetry and identity, with a machine-checked counterexample to the triangle
 inequality;
 constrained and Sakoe--Chiba banded DTW;
-the LB\_Kim, LB\_KimFL and LB\_Keogh lower bounds, the latter for an arbitrary global constraint;
+the LB\_Kim, LB\_KimFL, LB\_Yi and LB\_Keogh lower bounds, the last for an arbitrary global constraint;
 and an executable row-by-row implementation proved equal to the specification.
 The recurrence is proved once, for cell costs in an arbitrary linearly ordered additive monoid.
 Instantiating it at $\mathbb{R}\cup\{\top\}$ yields constrained DTW with no separate proof.
@@ -82,7 +82,7 @@ Our contributions are:
   \item \textbf{Lower bounds} (Section~\ref{sec:lb}): LB\_KimFL for any nonnegative cost, and
   LB\_Kim and LB\_Keogh for every cost $f(|a-b|)$ with $f$ monotone and nonnegative on $[0,\infty)$.
   This covers both $|a-b|$ and $(a-b)^2$. LB\_Keogh is proved for an arbitrary global constraint and
-  unequal lengths, with the Sakoe--Chiba statement of~\cite{keogh2005exact} as a corollary.
+  unequal lengths, with the Sakoe--Chiba statement of~\cite{keogh2005exact} and LB\_Yi as corollaries.
   \item \textbf{An executable DP} (Section~\ref{sec:fast}) that keeps a single row, proved equal to
   the specification and cross-checked against an independent implementation.
 \end{itemize}
@@ -287,6 +287,14 @@ not checked whether the extension to arbitrary regions and unequal lengths appea
 and we do not claim it as new; the point is that the formal proof makes the needed hypotheses
 explicit.
 
+\paragraph{LB\_Yi.}
+Keogh and Ratanamahatana describe LB\_Yi~\cite{yi1998efficient} as follows: points of one sequence
+that are larger (smaller) than the maximum (minimum) of the other ``must contribute at least the
+squared difference of their value and the maximum (minimum) value of the other
+sequence''~\cite[p.~8]{keogh2005exact}. This is the instance $R=\mathbb{N}^2$ of the theorem above, where
+the envelope degenerates to the global range $[\min x,\max x]$ and constrained DTW is ordinary DTW
+(\lean{lbYi\_le\_dtw}, for every cost $f(|a-b|)$ as above).
+
 \section{An executable DP}\label{sec:fast}
 
 \lean{table} is a specification: evaluated naively it is exponential. \lean{dtwFast} implements the
@@ -340,9 +348,9 @@ does not define DTW over sequences or relate the DP to warping paths.
 
 \section{Artifact}
 
-The development is about 1.4k lines of Lean (1410) in nine files, with 100 theorems and lemmas
-and 35 definitions (\lean{sh scripts/stats.sh}, commit \lean{b22adb9}). It builds against Lean~4.36.0 and
-mathlib~v4.36.0. \lean{scripts/Axioms.lean} prints the axioms of 30 main theorems; CI checks that they
+The development is about 1.45k lines of Lean (1450) in nine files, with 105 theorems and lemmas
+and 36 definitions (\lean{sh scripts/stats.sh}, commit \lean{616adc7}). It builds against Lean~4.36.0 and
+mathlib~v4.36.0. \lean{scripts/Axioms.lean} prints the axioms of 31 main theorems; CI checks that they
 are among \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}, and that the library contains
 no \lean{sorry}.
 Repository: [URL to be added after the author publishes it].

@@ -21,6 +21,7 @@ Anything not checked is marked **UNVERIFIED** and must stay out of the paper.
 | R17 | S. Maruthachalam, "Analysis of artifacts in EEG signals for building BCIs", arXiv:2009.09116 [eess.SP], 2020-09-18 | https://arxiv.org/abs/2009.09116 | 2026-11-28 | arXiv API queried **by ID only**; title, author, date, primary category and abstract read | The abstract says located artifacts "are then classified using linear time and dynamic time warping techniques". Supports the self-citation "DTW is used e.g. to classify EEG artifacts". |
 | R18 | Rakthanmanon et al. (R12), and the UCR Suite page | https://www.cs.ucr.edu/~eamonn/UCRsuite.html | 2026-11-28 | page fetched; links the KDD 2012 paper as the UCR suite paper | "UCR suite" is the system of R12. |
 
+| R19 | B.-K. Yi, H.V. Jagadish, C. Faloutsos, "Efficient retrieval of similar time sequences under time warping", ICDE 1998, pp. 201–208 | https://doi.org/10.1109/icde.1998.655778 | 2026-11-28 | Crossref metadata; full text not read | Origin of LB_Yi. **Definition taken from R11's description (KAIS 2005 p.8), not from the paper itself.** |
 ## UNVERIFIED (do not cite yet)
 - Srihari's own EMBC 2019 / Interspeech 2018 papers. **Not looked up**, because querying by author
   name would send your name to an outside service. Give me the DOIs and I will verify them by DOI.
