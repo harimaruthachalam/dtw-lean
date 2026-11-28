@@ -21,3 +21,6 @@ import DtwLean
 #print axioms DTW.lbKimFL_le_dtw
 #print axioms DTW.lbKim_le_dtw
 #print axioms DTW.lbKim_le_dtw_sq
+#print axioms DTW.IsWarpingPath.nodup
+#print axioms DTW.lbKeogh_le_dtwBand
+#print axioms DTW.lbKeogh_le_dtwBand_sq
