@@ -16,3 +16,8 @@ import DtwLean
 #print axioms DTW.dtwBand_antitone
 #print axioms DTW.dtwBand_eq_dtw
 #print axioms DTW.dtwBand_ne_top_iff
+#print axioms DTW.IsWarpingPath.exists_mem_row
+#print axioms DTW.IsWarpingPath.exists_mem_col
+#print axioms DTW.lbKimFL_le_dtw
+#print axioms DTW.lbKim_le_dtw
+#print axioms DTW.lbKim_le_dtw_sq
