@@ -1,1 +1,4 @@
-import DtwLean.Basic
+module
+
+public import DtwLean.Defs
+public import DtwLean.Recurrence
