@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build with Lake (fetches the mathlib cache)
+        uses: leanprover/lean-action@v1
+        with:
+          use-mathlib-cache: true
+      - name: No sorry / admit in the library
+        run: |
+          if grep -rnE '\bsorry\b|\badmit\b' DtwLean; then
+            echo "found sorry/admit"; exit 1
+          fi
+      - name: Main theorems depend only on standard axioms
+        run: |
+          lake env lean scripts/Axioms.lean | tee axioms.txt
+          if grep -v '\[propext, Classical.choice, Quot.sound\]$' axioms.txt | grep -q .; then
+            echo "unexpected axioms"; exit 1
+          fi
