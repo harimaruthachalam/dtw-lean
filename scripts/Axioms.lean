@@ -28,3 +28,5 @@ import DtwLean
 #print axioms DTW.IsWarpingPath.length_le
 #print axioms DTW.exists_isWarpingPath_length_eq
 #print axioms DTW.exists_isWarpingPath_length_eq_max
+#print axioms DTW.dtwFast_eq_table
+#print axioms DTW.dtwFast_localCost

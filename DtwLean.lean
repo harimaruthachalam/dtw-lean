@@ -8,3 +8,4 @@ public import DtwLean.Properties
 public import DtwLean.Band
 public import DtwLean.LBKim
 public import DtwLean.LBKeogh
+public import DtwLean.Fast

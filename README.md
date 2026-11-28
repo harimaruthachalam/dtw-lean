@@ -65,6 +65,7 @@ lake env lean scripts/Axioms.lean   # prints the axioms of every main theorem
 | M4 | LB_Kim, squared cost | `DTW.lbKim_le_dtw_sq` | `DtwLean/LBKim.lean` |
 | M5 | LB_Keogh ≤ Sakoe–Chiba banded DTW for cost `f |a-b|`, `f` monotone ≥ 0 | `DTW.lbKeogh_le_dtwBand` | `DtwLean/LBKeogh.lean` |
 | M5 | LB_Keogh, squared cost (KAIS 2005, Prop. 1, without `√`) | `DTW.lbKeogh_le_dtwBand_sq` | `DtwLean/LBKeogh.lean` |
+| Ext | Executable row-by-row DP (one row kept, O(1) work per cell) equals the specification, for any cost type | `DTW.dtwFast_eq_table` | `DtwLean/Fast.lean` |
 | — | Every row and column is visited by a warping path | `DTW.IsWarpingPath.exists_mem_row` / `exists_mem_col` | `DtwLean/Path.lean` |
 | — | A warping path visits no cell twice | `DTW.IsWarpingPath.nodup` | `DtwLean/LBKeogh.lean` |
 | — | `Step` = continuity ∧ monotonicity ∧ no repeated cell | `DTW.step_iff` | `DtwLean/PathLength.lean` |
@@ -81,8 +82,10 @@ DtwLean/Properties.lean  M2
 DtwLean/Band.lean        M3 (global constraints, Sakoe–Chiba band)
 DtwLean/LBKim.lean       M4
 DtwLean/LBKeogh.lean     M5
+DtwLean/Fast.lean        executable O(mn) DTW, proved equal to the specification
 scripts/Axioms.lean      axiom audit (run in CI)
 scripts/find_triangle_counterexample.py   brute-force search that found the M2 witness
+scripts/CrossCheck.lean, scripts/crosscheck.py   executable Lean DTW vs. independent Python DP
 upstream/                prepared mathlib contributions (not opened)
 ```
 
