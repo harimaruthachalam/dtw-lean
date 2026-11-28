@@ -27,6 +27,10 @@ and nonnegative on `[0,∞)`. The paper's Eq. (9) is the case `f t = t²`, under
   and sequences of possibly different lengths, the envelope-based LB_Keogh is a lower bound for
   `R`-constrained DTW. The envelope of column `j` is `{x k : k ≤ m, R k j}`.
 * `DTW.lbKeogh_le_dtwBand`: the Sakoe–Chiba instance, as in KAIS 2005.
+* `DTW.lbYi_le_dtw`: LB_Yi (Yi, Jagadish & Faloutsos, ICDE 1998, as described in KAIS 2005, p. 8).
+  Points of `y` above `max x` or below `min x` each contribute at least their distance to that
+  range. This is the unconstrained instance `R = ⊤`, where the envelope is the global
+  `[min x, max x]`.
 * `DTW.lbKeogh_le_dtwBand_sq`: the squared-cost instance (KAIS 2005, Proposition 1, without the
   square root).
 -/
@@ -177,6 +181,42 @@ theorem lbKeogh_le_dtwBand_sq (w : ℕ) (x y : ℕ → ℝ) (n : ℕ) :
       dtwBand (fun a b => |a - b| ^ 2) x y w n n :=
   lbKeogh_le_dtwBand (· ^ 2) (fun _ ha _ _ hab => pow_le_pow_left₀ ha hab 2)
     (fun _ _ => sq_nonneg _) w x y n
+
+/-! ### LB_Yi: the unconstrained instance -/
+
+/-- With the trivial constraint, constrained DTW is ordinary DTW. -/
+theorem dtwRegion_top {α : Type*} (c : α → α → ℝ) (x y : ℕ → α) (m n : ℕ) :
+    dtwRegion (fun _ _ => True) c x y m n = ((dtw c x y m n : ℝ) : WithTop ℝ) := by
+  rw [dtwRegion, dtw, ← table_coe]
+  congr 1
+
+theorem windowR_top (m j : ℕ) : windowR (fun _ _ => True) m j = range (m + 1) := by
+  simp [windowR]
+
+theorem upperR_top (x : ℕ → ℝ) (m j : ℕ) : upperR (fun _ _ => True) x m j = seqMax x m := by
+  unfold upperR seqMax
+  split_ifs with h
+  · simp only [windowR_top]
+  · exact absurd (by rw [windowR_top]; exact ⟨0, by simp⟩) h
+
+theorem lowerR_top (x : ℕ → ℝ) (m j : ℕ) : lowerR (fun _ _ => True) x m j = seqMin x m := by
+  unfold lowerR seqMin
+  split_ifs with h
+  · simp only [windowR_top]
+  · exact absurd (by rw [windowR_top]; exact ⟨0, by simp⟩) h
+
+/-- LB_Yi for the cost `f |a - b|`: every `y j` outside `[min x, max x]` contributes `f` of its
+distance to that interval. -/
+noncomputable def lbYi (f : ℝ → ℝ) (x y : ℕ → ℝ) (m n : ℕ) : ℝ :=
+  ∑ j ∈ range (n + 1), f (envDist (seqMin x m) (seqMax x m) (y j))
+
+/-- **LB_Yi** is a lower bound for (unconstrained) DTW, for any cost `f |a - b|` with `f` monotone
+and nonnegative on `[0,∞)`. -/
+theorem lbYi_le_dtw (f : ℝ → ℝ) (hf : MonotoneOn f (Set.Ici 0)) (hf0 : ∀ t, 0 ≤ t → 0 ≤ f t)
+    (x y : ℕ → ℝ) (m n : ℕ) : lbYi f x y m n ≤ dtw (fun a b => f |a - b|) x y m n := by
+  have h := lbKeoghRegion_le_dtwRegion (R := fun _ _ => True) f hf hf0 x y m n
+  rw [dtwRegion_top, WithTop.coe_le_coe] at h
+  simpa [lbKeoghRegion, lbYi, upperR_top, lowerR_top] using h
 
 end DTW
 

@@ -31,3 +31,4 @@ import DtwLean
 #print axioms DTW.dtwFast_eq_table
 #print axioms DTW.dtwFast_localCost
 #print axioms DTW.lbKeoghRegion_le_dtwRegion
+#print axioms DTW.lbYi_le_dtw
