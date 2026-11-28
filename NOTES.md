@@ -124,6 +124,19 @@ Remark: the original statement is for "any global constraint of the form `j−r 
 formalize the Sakoe–Chiba case (constant `r = w`). The proof would generalize to `r` depending
 on `j` (Itakura) with the window replaced accordingly. **Not done**; don't claim it.
 
+## Executable DP (`dtwFast_eq_table`)
+
+`rows C n i` computes row `i` as a list.
+- Row 0 accumulates along the boundary.
+- Row `i+1` walks left to right, carrying the value just computed (`left`) and reading the previous
+  row's `d` (diagonal) and `u` (up): `v = min d (min u left) + C(i+1, j)`.
+
+Proof: by induction on `i`, `rows C n i = [D(i,0), …, D(i,n)]`. The inner loop has its own induction
+on the remaining length. Each step is literally the `table` equation for `(i+1, j+1)`, and the
+arguments to `min` are in the same order, so no commutativity is needed. Interview point: this is the
+"specification vs. implementation" split. `table` is the clear but exponential spec; `dtwFast` is the
+efficient code; the theorem connects them. The O(mn) operation count is *not* proved.
+
 ## How the results generalize (brief requires this)
 
 - M1 holds for **any** cell cost in **any** linearly ordered additive commutative monoid: negative
