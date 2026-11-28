@@ -24,3 +24,7 @@ import DtwLean
 #print axioms DTW.IsWarpingPath.nodup
 #print axioms DTW.lbKeogh_le_dtwBand
 #print axioms DTW.lbKeogh_le_dtwBand_sq
+#print axioms DTW.step_iff
+#print axioms DTW.IsWarpingPath.length_le
+#print axioms DTW.exists_isWarpingPath_length_eq
+#print axioms DTW.exists_isWarpingPath_length_eq_max
