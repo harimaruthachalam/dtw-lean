@@ -43,7 +43,7 @@ correctness of the dynamic-programming recurrence;
 nonnegativity, symmetry and identity, with a machine-checked counterexample to the triangle
 inequality;
 constrained and Sakoe--Chiba banded DTW;
-the LB\_Kim, LB\_KimFL and LB\_Keogh lower bounds;
+the LB\_Kim, LB\_KimFL and LB\_Keogh lower bounds, the latter for an arbitrary global constraint;
 and an executable row-by-row implementation proved equal to the specification.
 The recurrence is proved once, for cell costs in an arbitrary linearly ordered additive monoid.
 Instantiating it at $\mathbb{R}\cup\{\top\}$ yields constrained DTW with no separate proof.
@@ -81,7 +81,8 @@ Our contributions are:
   and finiteness exactly when $|m-n|\le w$.
   \item \textbf{Lower bounds} (Section~\ref{sec:lb}): LB\_KimFL for any nonnegative cost, and
   LB\_Kim and LB\_Keogh for every cost $f(|a-b|)$ with $f$ monotone and nonnegative on $[0,\infty)$.
-  This covers both $|a-b|$ and $(a-b)^2$.
+  This covers both $|a-b|$ and $(a-b)^2$. LB\_Keogh is proved for an arbitrary global constraint and
+  unequal lengths, with the Sakoe--Chiba statement of~\cite{keogh2005exact} as a corollary.
   \item \textbf{An executable DP} (Section~\ref{sec:fast}) that keeps a single row, proved equal to
   the specification and cross-checked against an independent implementation.
 \end{itemize}
@@ -256,25 +257,35 @@ whole path. Taking $f(t)=t$ and $f(t)=t^2$ gives the absolute and squared versio
 (\lean{lbKim\_le\_dtw\_sq}).
 
 \paragraph{LB\_Keogh.}
-For equal last index $n$ and band half-width $w$, let
-$U_j=\max\{x_k: k\le n,\ |k-j|\le w\}$ and $L_j=\min\{\cdots\}$~\cite[Eqs.~(6)--(7)]{keogh2005exact}. Let
-$d(a)$ be the distance from $a$ to $[L_j,U_j]$, written as in~\cite[Eq.~(9)]{keogh2005exact}.
+Keogh and Ratanamahatana define, for equal lengths and band reach $r$, the envelope
+$U_i=\max(q_{i-r}:q_{i+r})$, $L_i=\min(q_{i-r}:q_{i+r})$~\cite[Eqs.~(6)--(7)]{keogh2005exact}, and sum
+the squared distances of the other sequence to it~\cite[Eq.~(9)]{keogh2005exact}. Write $d(a)$ for the
+distance from $a$ to $[L_j,U_j]$, defined as in their Eq.~(9).
 
-\begin{theorem}[\lean{lbKeogh\_le\_dtwBand}]
-For $c(a,b)=f(|a-b|)$ with $f$ monotone and nonnegative on $[0,\infty)$,
-$\sum_{j=0}^{n} f\big(d(y_j)\big)\le\DTW_w(x,y)$.
+The proof below never uses the shape of the band, only that the chosen cells lie in the admissible
+region. We therefore state it for an arbitrary global constraint $R$ and sequences of possibly
+different lengths. The envelope of column $j$ is taken over the rows that $R$ admits:
+$U_j=\max\{x_k: k\le m,\ (k,j)\in R\}$ and $L_j=\min\{\cdots\}$.
+
+\begin{theorem}[\lean{lbKeoghRegion\_le\_dtwRegion}]
+Let $R$ be any decidable region and $c(a,b)=f(|a-b|)$ with $f$ monotone and nonnegative on
+$[0,\infty)$. Then $\sum_{j=0}^{n} f\big(d(y_j)\big)\le\DTW_R(x,y)$.
 \end{theorem}
 \begin{proof}[Proof sketch]
-If $\DTW_w=\top$ there is nothing to prove. Otherwise take an optimal in-band path $p$. For each column
-$j$, choose a cell $(g(j),j)\in p$ (column coverage). The band gives $|g(j)-j|\le w$, so
-$x_{g(j)}\in[L_j,U_j]$ and $d(y_j)\le|x_{g(j)}-y_j|$. The cells $(g(j),j)$ are pairwise distinct, and
-$p$ has no repeated cells (Lemma~\ref{lem:bounds}). Hence
-$\sum_j C(g(j),j)\le\mathrm{cost}(p)=\DTW_w$.
+If $\DTW_R=\top$ there is nothing to prove. Otherwise take an optimal path $p$ inside $R$. For each
+column $j$, choose a cell $(g(j),j)\in p$ (column coverage). Since $(g(j),j)\in R$ and $g(j)\le m$, we
+have $x_{g(j)}\in[L_j,U_j]$, so $d(y_j)\le|x_{g(j)}-y_j|$. The cells $(g(j),j)$ are pairwise
+distinct, and $p$ has no repeated cells (Lemma~\ref{lem:bounds}). Hence
+$\sum_j C(g(j),j)\le\mathrm{cost}(p)=\DTW_R$.
 \end{proof}
-With $f(t)=t^2$ this is Proposition~1 of~\cite{keogh2005exact}, without the outer square root, for the
-Sakoe--Chiba band (\lean{lbKeogh\_le\_dtwBand\_sq}). That proposition is stated for any constraint of
-the form $j-r\le i\le j+r$, which includes the Itakura parallelogram with $r$ depending on~$i$. We have
-not formalized that generality.
+Taking $R$ to be the Sakoe--Chiba band, equal lengths and $f(t)=t^2$ gives Proposition~1
+of~\cite{keogh2005exact} without the outer square root (\lean{lbKeogh\_le\_dtwBand},
+\lean{lbKeogh\_le\_dtwBand\_sq}). That proposition is stated for constraints of the form
+$j-r\le i\le j+r$, including the Itakura parallelogram with $r$ depending on~$i$. Our statement covers
+these as instances of $R$, although we do not define the Itakura parallelogram itself in Lean. We have
+not checked whether the extension to arbitrary regions and unequal lengths appears in the literature,
+and we do not claim it as new; the point is that the formal proof makes the needed hypotheses
+explicit.
 
 \section{An executable DP}\label{sec:fast}
 
@@ -318,8 +329,9 @@ does not define DTW over sequences or relate the DP to warping paths.
 \begin{itemize}
 \item \emph{Univariate lower bounds.} LB\_Kim and LB\_Keogh are proved for real-valued sequences.
   Multivariate costs, as in multichannel EEG, need a different envelope.
-\item \emph{Constraints.} Theorem~\ref{thm:band} holds for arbitrary regions, but LB\_Keogh is
-  formalized for the Sakoe--Chiba band only.
+\item \emph{Constraints.} Theorem~\ref{thm:band} and LB\_Keogh hold for arbitrary regions. Named
+  constraints other than the Sakoe--Chiba band (e.g.\ the Itakura parallelogram) are not defined in
+  the library.
 \item \emph{Complexity.} The row-by-row algorithm is verified for functional correctness only.
 \item \emph{Sequences as functions.} Using $\mathbb{N}\to\alpha$ with an explicit last index is
   justified by Lemma~\ref{lem:bounds} and \lean{table\_congr}; a \lean{Fin}-indexed interface would
@@ -328,9 +340,9 @@ does not define DTW over sequences or relate the DP to warping paths.
 
 \section{Artifact}
 
-The development is about 1.4k lines of Lean in nine files, with 100 theorems and lemmas and 34
-definitions (\lean{sh scripts/stats.sh}, commit \lean{d959d18}). It builds against Lean~4.36.0 and
-mathlib~v4.36.0. \lean{scripts/Axioms.lean} prints the axioms of 29 main theorems; CI checks that they
+The development is about 1.4k lines of Lean (1410) in nine files, with 100 theorems and lemmas
+and 35 definitions (\lean{sh scripts/stats.sh}, commit \lean{b22adb9}). It builds against Lean~4.36.0 and
+mathlib~v4.36.0. \lean{scripts/Axioms.lean} prints the axioms of 30 main theorems; CI checks that they
 are among \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}, and that the library contains
 no \lean{sorry}.
 Repository: [URL to be added after the author publishes it].
