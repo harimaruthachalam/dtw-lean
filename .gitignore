@@ -8,3 +8,5 @@
 *.synctex.gz
 /upstream/cache-get.log
 /.venv/
+/.tools/
+/paper/*.pdf

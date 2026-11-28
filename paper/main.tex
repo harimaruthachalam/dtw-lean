@@ -4,24 +4,13 @@
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{fontspec}
-\setmonofont{DejaVu Sans Mono}[Scale=0.85]
-\usepackage{listings}
+\setmonofont{DejaVuSansMono}[Extension=.ttf,Scale=0.85]
+\usepackage{fancyvrb}
 \usepackage{booktabs}
 \usepackage{xcolor}
 \usepackage[hidelinks]{hyperref}
 \usepackage{url}
-
-\lstdefinelanguage{lean}{
-  morekeywords={def,theorem,structure,where,fun,match,with,by,if,then,else,let,instance,
-    noncomputable,variable,namespace,end,section,open},
-  sensitive=true,
-  morecomment=[l]{--},
-  morecomment=[s]{/-}{-/},
-  morestring=[b]",
-}
-\lstset{language=lean,basicstyle=\ttfamily\small,keywordstyle=\bfseries,
-  columns=fullflexible,keepspaces=true,frame=single,framerule=0.3pt,
-  xleftmargin=1em,xrightmargin=1em,breaklines=true}
+\fvset{frame=single,framerule=0.3pt,fontsize=\small,xleftmargin=1em,xrightmargin=1em}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}[theorem]{Proposition}
@@ -33,6 +22,7 @@
 
 \newcommand{\lean}[1]{\texttt{#1}}
 \newcommand{\DTW}{\mathrm{DTW}}
+\setlength{\emergencystretch}{3em}
 
 \title{A Machine-Checked Theory of Dynamic Time Warping in Lean~4\\[0.3em]
 \large DRAFT --- for author review}
@@ -111,26 +101,28 @@ path} to $(m,n)$ is a list of cells that starts at $(0,0)$, ends at $(m,n)$, and
 cells are related by a step.
 \end{definition}
 
-\begin{lstlisting}
+\begin{Verbatim}
 def Step (p q : ℕ × ℕ) : Prop :=
-  (q.1 = p.1 + 1 ∧ q.2 = p.2) ∨ (q.1 = p.1 ∧ q.2 = p.2 + 1) ∨ (q.1 = p.1 + 1 ∧ q.2 = p.2 + 1)
+  (q.1 = p.1 + 1 ∧ q.2 = p.2) ∨ (q.1 = p.1 ∧ q.2 = p.2 + 1) ∨
+    (q.1 = p.1 + 1 ∧ q.2 = p.2 + 1)
 
 structure IsWarpingPath (m n : ℕ) (p : List (ℕ × ℕ)) : Prop where
   head  : p.head? = some (0, 0)
   last  : p.getLast? = some (m, n)
   chain : p.IsChain Step
-\end{lstlisting}
+\end{Verbatim}
 
 The cost of a path under a cell cost $C$ is $\sum_{(i,j)\in p} C(i,j)$. The DP table is defined by
 well-founded recursion:
-\begin{lstlisting}
+\begin{Verbatim}
 def table (C : ℕ → ℕ → β) : ℕ → ℕ → β
   | 0, 0 => C 0 0
   | i + 1, 0 => table C i 0 + C (i + 1) 0
   | 0, j + 1 => table C 0 j + C 0 (j + 1)
   | i + 1, j + 1 =>
-      min (table C i j) (min (table C i (j + 1)) (table C (i + 1) j)) + C (i + 1) (j + 1)
-\end{lstlisting}
+      min (table C i j) (min (table C i (j + 1)) (table C (i + 1) j)) +
+        C (i + 1) (j + 1)
+\end{Verbatim}
 For a local cost $c:\alpha\to\alpha\to\mathbb{R}$, DTW is the instance $C(i,j)=c(x_i,y_j)$:
 \lean{dtw c x y m n = table (localCost c x y) m n}. This is the recurrence of
 Keogh and Ratanamahatana~\cite[Eq.~(5)]{keogh2005exact}. Their DTW value~\cite[Eq.~(4)]{keogh2005exact}
