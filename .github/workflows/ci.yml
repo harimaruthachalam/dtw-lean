@@ -19,9 +19,5 @@ jobs:
           if grep -rnE '\bsorry\b|\badmit\b' DtwLean; then
             echo "found sorry/admit"; exit 1
           fi
-      - name: Main theorems depend only on standard axioms
-        run: |
-          lake env lean scripts/Axioms.lean | tee axioms.txt
-          if grep -v '\[propext, Classical.choice, Quot.sound\]$' axioms.txt | grep -q .; then
-            echo "unexpected axioms"; exit 1
-          fi
+      - name: Main theorems use no axioms beyond propext, Classical.choice, Quot.sound
+        run: lake env lean scripts/Axioms.lean | python3 scripts/check_axioms.py
