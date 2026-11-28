@@ -63,7 +63,8 @@ lake env lean scripts/Axioms.lean   # prints the axioms of every main theorem
 | M4 | LB_KimFL: `c(x₀,y₀) + c(xₘ,yₙ) ≤ dtw` for `0 ≤ c`, `(m,n) ≠ (0,0)` | `DTW.lbKimFL_le_dtw` | `DtwLean/LBKim.lean` |
 | M4 | LB_Kim (first/last/max/min features) ≤ dtw for cost `f |a-b|`, `f` monotone ≥ 0 | `DTW.lbKim_le_dtw` | `DtwLean/LBKim.lean` |
 | M4 | LB_Kim, squared cost | `DTW.lbKim_le_dtw_sq` | `DtwLean/LBKim.lean` |
-| M5 | LB_Keogh ≤ Sakoe–Chiba banded DTW for cost `f |a-b|`, `f` monotone ≥ 0 | `DTW.lbKeogh_le_dtwBand` | `DtwLean/LBKeogh.lean` |
+| M5 | LB_Keogh ≤ R-constrained DTW for **any** global constraint R and unequal lengths (envelope over the rows R admits), cost `f |a-b|`, `f` monotone ≥ 0 | `DTW.lbKeoghRegion_le_dtwRegion` | `DtwLean/LBKeogh.lean` |
+| M5 | Sakoe–Chiba instance (KAIS 2005, Prop. 1) | `DTW.lbKeogh_le_dtwBand` | `DtwLean/LBKeogh.lean` |
 | M5 | LB_Keogh, squared cost (KAIS 2005, Prop. 1, without `√`) | `DTW.lbKeogh_le_dtwBand_sq` | `DtwLean/LBKeogh.lean` |
 | Ext | Executable row-by-row DP (one row kept, O(1) work per cell) equals the specification, for any cost type | `DTW.dtwFast_eq_table` | `DtwLean/Fast.lean` |
 | — | Every row and column is visited by a warping path | `DTW.IsWarpingPath.exists_mem_row` / `exists_mem_col` | `DtwLean/Path.lean` |

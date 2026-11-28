@@ -120,9 +120,13 @@ Proof (`lbKeogh_le_dtwBand`):
    repeated cell (`nodup`: `i+j` strictly increases). So
    `Σ_j C(g(j), j) ≤ Σ_{cells of p} C = cost(p)`.
 
-Remark: the original statement is for "any global constraint of the form `j−r ≤ i ≤ j+r`". We
-formalize the Sakoe–Chiba case (constant `r = w`). The proof would generalize to `r` depending
-on `j` (Itakura) with the window replaced accordingly. **Not done**; don't claim it.
+Generalization (`lbKeoghRegion_le_dtwRegion`): step 3 only uses `(g(j), j) ∈ R`. So the theorem
+holds for **any** admissible region R, with envelope `U_j = max{x_k : k ≤ m, R k j}`, and for
+**unequal lengths**. Sakoe–Chiba (KAIS Prop. 1) is the corollary `lbKeogh_le_dtwBand`.
+- Itakura is covered as an instance of R, but we never define the Itakura parallelogram in Lean.
+  Say "covers Itakura-shaped constraints", not "we formalized Itakura".
+- Don't claim the generalization is new. It's an easy observation once the proof is written
+  formally, and it may well be folklore. I have not searched for it.
 
 ## Executable DP (`dtwFast_eq_table`)
 
@@ -192,8 +196,9 @@ efficient code; the theorem connects them. The O(mn) operation count is *not* pr
 5. **"Does LB_Keogh need equal lengths? And what about Itakura?"**
    - Our statement is for equal lengths (`n` and `n`), as in KAIS Proposition 1. With unequal
      lengths the envelope window can be empty near the end.
-   - Itakura (`r` depending on `i`) is not formalized. The proof would carry over with a variable
-     window, but that is future work and should be described that way.
+   - The general theorem handles any region R and unequal lengths (the envelope is over the rows R
+     admits). If a column has no admissible row, DTW_R = ⊤ and the bound is trivial. Itakura is an
+     instance of R, but it isn't defined in the library.
 
 ## Lean-specific talking points
 
