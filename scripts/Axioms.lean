@@ -9,3 +9,10 @@ import DtwLean
 #print axioms DTW.dtw_self
 #print axioms DTW.not_triangle_abs
 #print axioms DTW.not_triangle_sq
+#print axioms DTW.isLeast_table
+#print axioms DTW.dtwRegion_le_of_path
+#print axioms DTW.exists_path_of_dtwRegion_ne_top
+#print axioms DTW.dtw_le_dtwBand
+#print axioms DTW.dtwBand_antitone
+#print axioms DTW.dtwBand_eq_dtw
+#print axioms DTW.dtwBand_ne_top_iff
