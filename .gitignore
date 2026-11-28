@@ -1,0 +1,8 @@
+/.lake/
+/.elan/
+.DS_Store
+/upstream/*/mathlib4/
+*.aux
+*.log
+*.out
+*.synctex.gz

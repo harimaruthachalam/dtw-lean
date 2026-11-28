@@ -1,0 +1,20 @@
+name = "DtwLean"
+version = "0.1.0"
+defaultTargets = ["DtwLean"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "DtwLean"
+# Shared-machine caps: 1 elaboration thread and <=2 GB heap per lean process.
+# Process-level concurrency is capped by LEAN_NUM_THREADS=3 (see env.sh / STATUS.md).
+weakLeanArgs = ["--threads=1", "--memory=3072"]
