@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using these metadata."
+title: "dtw-lean: a machine-checked theory of dynamic time warping in Lean 4"
+type: software
+authors:
+  - family-names: Maruthachalam
+    given-names: Srihari
+    affiliation: Independent researcher
+    orcid: "https://orcid.org/0000-0001-9081-6860"
+repository-code: "https://github.com/harimaruthachalam/dtw-lean"
+license: MIT
+abstract: >-
+  A Lean 4 + mathlib formalization of dynamic time warping: warping paths and
+  DTW as the least-cost path, correctness of the dynamic-programming
+  recurrence, nonnegativity, symmetry and identity with a machine-checked
+  counterexample to the triangle inequality, constrained and Sakoe-Chiba
+  banded DTW, the LB_Kim, LB_Yi and LB_Keogh lower bounds, and an executable
+  row-by-row implementation proved equal to the specification.
+keywords:
+  - dynamic time warping
+  - Lean 4
+  - mathlib
+  - formal verification
+  - lower bounds
