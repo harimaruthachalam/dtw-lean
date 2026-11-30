@@ -191,8 +191,7 @@ of lengths $m,n$~\cite[Eq.~(3)]{keogh2005exact}. We prove the bounds $\max(m,n)+
 the matrix. This is an off-by-one slip of no consequence for the rest of that paper; we mention it
 only as an example of what mechanization surfaces.
 
-\begin{lemma}[\lean{IsWarpingPath.bounds}, \lean{IsWarpingPath.exists\_mem\_row},
-\lean{IsWarpingPath.exists\_mem\_col}, \lean{IsWarpingPath.nodup}]\label{lem:bounds}
+\begin{lemma}[\lean{IsWarpingPath.\{bounds, exists\_mem\_row, exists\_mem\_col, nodup\}}]\label{lem:bounds}
 Every cell of a warping path to $(m,n)$ lies in $[0,m]\times[0,n]$. Every row $i\le m$ and every column
 $j\le n$ is visited. No cell is visited twice.
 \end{lemma}
