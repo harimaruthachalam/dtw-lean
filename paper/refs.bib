@@ -1,4 +1,5 @@
-% Every entry below was checked on 2026-11-28; see ../refs_verified.md for how.
+% Every entry below was checked against its DOI, publisher, arXiv or repository page
+% (2026-11-28 and 2026-11-30).
 
 @article{keogh2005exact,
   author  = {Keogh, Eamonn and Ratanamahatana, Chotirat Ann},
@@ -89,8 +90,8 @@
   author       = {{vinary-tree}},
   title        = {liblevenshtein-rust: {DTW} verification theories ({Rocq}) and kernel ({Verus})},
   howpublished = {\url{https://github.com/vinary-tree/liblevenshtein-rust}},
-  note         = {Files \texttt{docs/verification/dtw/}, commit 89526bc3cb, accessed 2026-11-28},
-  year         = {2025}
+  note         = {Files \texttt{docs/verification/dtw/} and \texttt{docs/verification/verus/dtw\_kernel.rs}, commit 89526bc3cb, accessed 2026-11-28},
+  year         = {2026}
 }
 
 @misc{mathlibrwsearch,
@@ -124,4 +125,114 @@
   pages     = {4537--4540},
   year      = {2019},
   doi       = {10.1109/embc.2019.8856669}
+}
+
+@incollection{muller2007dtw,
+  author    = {M{\"u}ller, Meinard},
+  title     = {Dynamic Time Warping},
+  booktitle = {Information Retrieval for Music and Motion},
+  publisher = {Springer},
+  address   = {Berlin, Heidelberg},
+  chapter   = {4},
+  pages     = {69--84},
+  year      = {2007},
+  doi       = {10.1007/978-3-540-74048-3_4}
+}
+
+@article{lemire2009faster,
+  author  = {Lemire, Daniel},
+  title   = {Faster retrieval with a two-pass dynamic-time-warping lower bound},
+  journal = {Pattern Recognition},
+  volume  = {42},
+  number  = {9},
+  pages   = {2169--2180},
+  year    = {2009},
+  doi     = {10.1016/j.patcog.2008.11.030},
+  note    = {Preprint arXiv:0807.1734}
+}
+
+@inproceedings{tan2019elastic,
+  author    = {Tan, Chang Wei and Petitjean, Fran{\c{c}}ois and Webb, Geoffrey I.},
+  title     = {Elastic bands across the path: A new framework and method to lower bound {DTW}},
+  booktitle = {Proceedings of the 2019 SIAM International Conference on Data Mining (SDM)},
+  pages     = {522--530},
+  year      = {2019},
+  doi       = {10.1137/1.9781611975673.59},
+  note      = {Preprint arXiv:1808.09617}
+}
+
+@article{webb2021tight,
+  author  = {Webb, Geoffrey I. and Petitjean, Fran{\c{c}}ois},
+  title   = {Tight lower bounds for dynamic time warping},
+  journal = {Pattern Recognition},
+  volume  = {115},
+  pages   = {107895},
+  year    = {2021},
+  doi     = {10.1016/j.patcog.2021.107895},
+  note    = {Preprint arXiv:2102.07076}
+}
+
+@article{paparrizos2023accelerating,
+  author  = {Paparrizos, John and Wu, Kaize and Elmore, Aaron and Faloutsos, Christos and Franklin, Michael J.},
+  title   = {Accelerating Similarity Search for Elastic Measures: A Study and New Generalization of Lower Bounding Distances},
+  journal = {Proceedings of the VLDB Endowment},
+  volume  = {16},
+  number  = {8},
+  pages   = {2019--2032},
+  year    = {2023},
+  doi     = {10.14778/3594512.3594530}
+}
+
+@inproceedings{ratanamahatana2004making,
+  author    = {Ratanamahatana, Chotirat Ann and Keogh, Eamonn},
+  title     = {Making Time-series Classification More Accurate Using Learned Constraints},
+  booktitle = {Proceedings of the 2004 SIAM International Conference on Data Mining (SDM)},
+  pages     = {11--22},
+  year      = {2004},
+  doi       = {10.1137/1.9781611972740.2}
+}
+
+@article{itakura1975minimum,
+  author  = {Itakura, F.},
+  title   = {Minimum prediction residual principle applied to speech recognition},
+  journal = {IEEE Transactions on Acoustics, Speech, and Signal Processing},
+  volume  = {23},
+  number  = {1},
+  pages   = {67--72},
+  year    = {1975},
+  doi     = {10.1109/tassp.1975.1162641}
+}
+
+@article{needleman1970general,
+  author  = {Needleman, Saul B. and Wunsch, Christian D.},
+  title   = {A general method applicable to the search for similarities in the amino acid sequence of two proteins},
+  journal = {Journal of Molecular Biology},
+  volume  = {48},
+  number  = {3},
+  pages   = {443--453},
+  year    = {1970},
+  doi     = {10.1016/0022-2836(70)90057-4}
+}
+
+@misc{why3editdistance,
+  author       = {March{\'e}, Claude and Filli{\^a}tre, Jean-Christophe},
+  title        = {Edition distance},
+  howpublished = {Toccata gallery of verified programs (Why3), \url{https://toccata.gitlabpages.inria.fr/toccata/gallery/edit_distance.en.html}},
+  note         = {Accessed 2026-11-30}
+}
+
+@misc{joomeditdistance,
+  author       = {{joom}},
+  title        = {edit-distance: Verifying edit distance properties in {Rocq}},
+  howpublished = {\url{https://github.com/joom/edit-distance}},
+  note         = {Commit 7f90408fea, accessed 2026-11-30},
+  year         = {2026}
+}
+
+@misc{mathliblevenshtein,
+  author       = {Morrison, Kim},
+  title        = {Levenshtein distances, \texttt{Mathlib/Data/List/EditDistance/Defs.lean}},
+  howpublished = {mathlib4, \url{https://github.com/leanprover-community/mathlib4/blob/6051747855ab0f1e79671fd20048dd011b1f664b/Mathlib/Data/List/EditDistance/Defs.lean}},
+  note         = {Last version before removal; accessed 2026-11-30},
+  year         = {2023}
 }
