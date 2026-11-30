@@ -15,7 +15,7 @@ November 2025 (https://info.arxiv.org/help/faq/texlive.html). Fonts are loaded b
 - **Cross-list:** math.LO (as in the project brief). Moderators may drop a cross-list they consider
   off-topic; cs.LO is the substantive home.
 - **License:** CC BY 4.0 (project rule: CC-BY-4.0 for text)
-- **Comments:** 8 pages. Lean 4 + mathlib formalization; source code at [repository URL]
+- **Comments:** 8 pages. Lean 4 + mathlib formalization; source code at https://github.com/harimaruthachalam/dtw-lean
 - **MSC / ACM class:** optional; left blank (I have not verified specific codes).
 - **Abstract** (1282 characters; arXiv limit 1920):
 
@@ -24,8 +24,8 @@ Dynamic time warping (DTW) is a standard dissimilarity measure for time series. 
 ## Before you press submit (your checklist)
 1. Read every sentence. arXiv holds you fully responsible for the content, however it was generated.
    Reword anything you would not say yourself.
-2. Add the repository URL in two places: the Artifact section of `main.tex` and the Comments field.
-   Then rebuild the tarball (`sh paper/arxiv/build.sh`).
+2. ~~Add the repository URL~~ (done 2026-11-30, in the Artifact section and the Comments field).
+   The tarball was rebuilt; rebuild again after any edit (`sh paper/arxiv/build.sh`).
 3. Keep the "Use of AI tools" paragraph (arXiv policy: significant use of text-to-text generative AI
    must be reported). You may reword it.
 4. Check the PDF arXiv shows you during submission (arXiv requires this).
